@@ -2,6 +2,7 @@
 // Zero npm runtime dependencies — runs cleanly on Cloudflare's free tier,
 // including scheduled() Cron Triggers for proactive offline member alerts.
 
+import { createSmtpSender } from '../../server-core/src/smtp.mjs';
 import { isHttpsRequest, isSameOriginOnlyPath, jsonRes } from '../../server-core/src/http-utils.mjs';
 import {
   checkOfflineMembersAndAlert,
@@ -81,7 +82,14 @@ async function ensureMigratedOnce(rawD1, db) {
 }
 
 function extractEnvDefaults(env = {}) {
-  const envDefaults = {};
+  const envDefaults = {
+    smtpSend: createSmtpSender(env, async (hostname, port) => {
+      const { connect } = await import('cloudflare:sockets');
+      const socket = connect({ hostname, port }, { secureTransport: 'on' });
+      socket.closed.catch(() => {});
+      return socket;
+    }),
+  };
   if (env.BOARD_TITLE) envDefaults.boardTitle = env.BOARD_TITLE;
   if (env.BOARD_VIEW_KEY) envDefaults.boardViewKey = env.BOARD_VIEW_KEY;
   if (env.DEFAULT_DAILY_CAP_USD) envDefaults.defaultDailyCapUsd = Number(env.DEFAULT_DAILY_CAP_USD);

@@ -174,6 +174,7 @@ async function loadAdmin() {
   }
   document.getElementById('setWebhookType').value = data.settings.webhookType || 'auto';
   document.getElementById('setWebhookUrl').value = data.settings.webhookUrl || '';
+  updateNotificationFields();
   const pc = data.settings.pricingCache;
   const pcEl = document.getElementById('pricingCacheStatus');
   if (pcEl) {

@@ -280,6 +280,17 @@ Common multi-account workflows are isolated automatically, with one explicit bou
 ## More Options &amp; Details
 
 <details>
+<summary><strong>SMTP email notifications (optional)</strong></summary>
+
+Set `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` and `SMTP_TO` in Worker variables and secrets or the Node.js / Docker server environment. Store the password as a Worker secret or in your deployment's secret manager. Use one bare email address each for sender and recipient.
+
+Only implicit TLS (`SMTP_PORT` defaults to 465) and AUTH PLAIN / LOGIN are supported, not STARTTLS. Workers require a publicly reachable SMTP host and cannot use port 25.
+
+In the admin notification settings, select **SMTP (TLS)**, save, then send a test alert. Email replaces webhook delivery. Switching back retains the previous webhook URL. SMTP credentials are not stored in the board database.
+
+</details>
+
+<details>
 <summary><strong>More Deployment Methods (Cloudflare Button · <code>docker run</code> · Bare-Metal Node.js · Curl Script)</strong></summary>
 
 - **1-Click Cloudflare Browser Deploy** (zero CLI): click below, set `AGY_FAMILY_ADMIN_KEY`, and optionally link via `agy-family host link`.

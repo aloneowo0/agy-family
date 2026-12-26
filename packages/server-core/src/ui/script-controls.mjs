@@ -1586,6 +1586,12 @@ document.getElementById('saveSettingsBtn').addEventListener('click', async () =>
     }
   });
 });
+function updateNotificationFields() {
+  const smtp = document.getElementById('setWebhookType').value === 'smtp';
+  document.getElementById('setWebhookUrl').parentElement.style.display = smtp ? 'none' : '';
+  document.getElementById('smtpHint').style.display = smtp ? '' : 'none';
+}
+document.getElementById('setWebhookType').addEventListener('change', updateNotificationFields);
 document.getElementById('saveNotifyBtn')?.addEventListener('click', async () => {
   const btn = document.getElementById('saveNotifyBtn');
   const msg = document.getElementById('notifyMsg');

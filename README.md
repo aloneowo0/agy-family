@@ -280,6 +280,17 @@ npx skills add xy-tuoren/agy-family
 ## 更多选项与说明
 
 <details>
+<summary><strong>SMTP 邮件通知（可选）</strong></summary>
+
+在 Worker 的「变量和机密」或 Node.js / Docker 服务端环境中设置 `SMTP_HOST`、`SMTP_USER`、`SMTP_PASS`、`SMTP_FROM` 和 `SMTP_TO`。密码请使用 Worker Secret 或部署平台的密钥管理功能。发件人和收件人各填一个纯邮箱地址，不带显示名。
+
+仅支持隐式 TLS（`SMTP_PORT` 默认 465）和 AUTH PLAIN / LOGIN，不支持 STARTTLS。Workers 需要可从公网直连的 SMTP 主机，不支持端口 25。
+
+打开「家庭组管理 → 通知设置」，选择 **SMTP (TLS)**，保存后点击「发送测试通知」。邮件替代 Webhook，不会同时发送；切回原平台可继续使用原 URL。SMTP 凭据不写入看板数据库。
+
+</details>
+
+<details>
 <summary><strong>更多部署方式（Cloudflare 网页按钮 · <code>docker run</code> · Node.js 裸机 · 免 npm 脚本）</strong></summary>
 
 - **Cloudflare 网页一键部署**（零命令行）：点击下方按钮，按提示设置 `AGY_FAMILY_ADMIN_KEY` 即可上线，之后可用 `agy-family host link` 关联本地 CLI。

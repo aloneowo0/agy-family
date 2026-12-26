@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Zero-dependency Node.js HTTP server for Docker & self-hosted deployments.
 
+import { createSmtpSender } from '../../server-core/src/smtp.mjs';
+import { Readable, Writable } from 'node:stream';
+import { connect as connectTls } from 'node:tls';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,6 +67,14 @@ export function startNodeServer({
 
   const db = createSqliteAdapter(dbPath);
   const mergedDefaults = {
+    smtpSend: createSmtpSender(process.env, (host, port) => {
+      const socket = connectTls({ host, port, servername: host, rejectUnauthorized: true });
+      return {
+        readable: Readable.toWeb(socket),
+        writable: Writable.toWeb(socket),
+        close: async () => { socket.destroy(); },
+      };
+    }),
     ...(process.env.BOARD_TITLE ? { boardTitle: process.env.BOARD_TITLE } : {}),
     ...(process.env.BOARD_VIEW_KEY ? { boardViewKey: process.env.BOARD_VIEW_KEY } : {}),
     ...(process.env.DEFAULT_DAILY_CAP_USD ? { defaultDailyCapUsd: Number(process.env.DEFAULT_DAILY_CAP_USD) } : {}),

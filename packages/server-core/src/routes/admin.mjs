@@ -61,7 +61,7 @@ import {
 } from '../stats.mjs';
 import { deviceDiagnostics } from '../device-activity.mjs';
 import { deviceCoverageSql, invalidateWeeklyBaselines, recordCoveredWatermarks, recordPoolChanges } from '../usage-coverage.mjs';
-import { dispatchWebhook, sendDedupedAlert, validateWebhookUrl } from '../webhooks.mjs';
+import { dispatchNotification, sendDedupedAlert, validateWebhookUrl } from '../webhooks.mjs';
 
 function roundQuota1(n) {
   return Math.round((Number(n) || 0) * 10) / 10;
@@ -1632,10 +1632,9 @@ export async function handleAdminRoute({ request, url, path, now, ctx }) {
 
   if (request.method === 'POST' && path === '/api/admin/webhook-test') {
     const settings = await loadSettings(db, envDefaults);
-    const res = await dispatchWebhook({
-      url: settings.webhookUrl,
-      webhookType: settings.webhookType,
-      title: `[${settings.boardTitle}] Webhook 测试通知`,
+    const res = await dispatchNotification({
+      settings,
+      title: `[${settings.boardTitle}] ${settings.webhookType === 'smtp' ? 'SMTP' : 'Webhook'} 测试通知`,
       message: 'agy-family 群告警通道配置成功！',
       payload: { kind: 'webhook.test' },
       fetchFn,

@@ -661,9 +661,9 @@ export function renderBodyMarkup({ safeTitle, faviconSvg, serverVersion = SERVER
         <!-- Tab 4: Notification Settings -->
         <div class="tab-pane" id="pane-notify">
           <div style="font-size:12px;color:var(--body);background:var(--canvas-soft);border:1px solid var(--hairline);border-radius:var(--r-md);padding:9px 12px;margin-bottom:12px;line-height:1.5" id="notifyIntro" data-i18n="notifyIntro">
-            配置飞书、钉钉、企业微信、Telegram、Discord 或自定义 HTTPS Webhook，在成员配额预警/超额、主号周额度偏低、成员离线或触发防篡改告警时自动推送群通知。
+            配置飞书、钉钉、企业微信、Telegram、Discord、SMTP 或自定义 HTTPS Webhook，在成员配额预警/超额、主号周额度偏低、成员离线或触发防篡改告警时自动推送群通知。
           </div>
-          <div class="sec-h" style="margin-top:0" data-i18n="notifySubhead">群通知（Webhook）</div>
+          <div class="sec-h" style="margin-top:0" data-i18n="notifySubhead">通知渠道</div>
           <div class="row-2">
             <div class="field">
               <label data-i18n="webhookTypeLbl">平台</label>
@@ -675,8 +675,10 @@ export function renderBodyMarkup({ safeTitle, faviconSvg, serverVersion = SERVER
                 <option value="telegram">Telegram</option>
                 <option value="discord">Discord</option>
                 <option value="generic">Generic JSON</option>
+                <option value="smtp">SMTP (TLS)</option>
               </select>
             </div>
+            <div id="smtpHint" data-i18n="smtpHint" style="display:none;font-size:12px;overflow-wrap:anywhere"></div>
             <div class="field"><label>HTTPS Webhook URL</label><input id="setWebhookUrl" class="mono" placeholder="https://..." /></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;margin-bottom:14px;align-items:center">

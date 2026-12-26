@@ -313,6 +313,20 @@ export async function dispatchWebhook({
   }
 }
 
+export function hasNotificationChannel(settings) {
+  return settings?.webhookType === 'smtp' || Boolean(settings?.webhookUrl);
+}
+
+export async function dispatchNotification({ settings, title, message, payload, fetchFn }) {
+  if (settings.webhookType === 'smtp') {
+    if (!settings.smtpSend) return { sent: false, type: 'smtp', error: 'SMTP is not configured.' };
+    return settings.smtpSend(title, message);
+  }
+  return dispatchWebhook({
+    url: settings.webhookUrl, webhookType: settings.webhookType || 'auto', title, message, payload, fetchFn,
+  });
+}
+
 export async function sendDedupedAlert({
   db,
   alertKey,
@@ -327,7 +341,7 @@ export async function sendDedupedAlert({
   const existing = await db.get('SELECT alert_key FROM alert_log WHERE alert_key = ?', [alertKey]);
   if (existing) return { deduped: true, sent: false };
 
-  if (!settings?.webhookUrl) {
+  if (!hasNotificationChannel(settings)) {
     await db.run(
       'INSERT OR IGNORE INTO alert_log (alert_key, kind, summary, sent_at) VALUES (?, ?, ?, ?)',
       [alertKey, kind, `${title} — ${message}`.slice(0, 400), now],
@@ -335,9 +349,8 @@ export async function sendDedupedAlert({
     return { deduped: false, sent: false, logged: true };
   }
 
-  const res = await dispatchWebhook({
-    url: settings.webhookUrl,
-    webhookType: settings.webhookType || 'auto',
+  const res = await dispatchNotification({
+    settings,
     title,
     message,
     payload: { kind, ...payload },

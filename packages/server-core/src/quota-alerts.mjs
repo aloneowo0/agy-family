@@ -26,7 +26,7 @@ import {
   resolveMinUnattributedCycleUsd,
   roundUsd,
 } from './stats.mjs';
-import { sendDedupedAlert } from './webhooks.mjs';
+import { hasNotificationChannel, sendDedupedAlert } from './webhooks.mjs';
 
 export function fmtShortCountdownZh(resetAt, now) {
   if (!resetAt || resetAt <= now) return '';
@@ -160,7 +160,7 @@ export function compareSemverStr(a, b) {
 }
 
 export async function maybeAlertLowMasterQuota({ db, masterQuota, settings, now, fetchFn }) {
-  if (!masterQuota?.configured || !settings?.webhookUrl) return;
+  if (!masterQuota?.configured || !hasNotificationChannel(settings)) return;
   const tierTag = masterQuota.planTier && !masterQuota.planTierReference ? ` (${masterQuota.planTier})` : '';
   const usable = (id, pct) => quotaWindowProblem(masterQuota, id) ? null : pct ?? null;
   const g5h = usable('gemini-5h', masterQuota.gemini?.fiveHourPct);
